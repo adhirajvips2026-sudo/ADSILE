@@ -1,0 +1,10 @@
+{
+  "name": "adsile",
+  "version": "1.0.0",
+  "description": "Code-protected Hello page backed by .env.local",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}

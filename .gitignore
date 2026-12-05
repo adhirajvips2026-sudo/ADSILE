@@ -1,0 +1,9 @@
+# Local environment secrets
+.env
+.env.local
+.env.*.local
+
+# Dependencies and OS files
+node_modules/
+.DS_Store
+Thumbs.db

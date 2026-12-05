@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADSILE — Enter Access Code</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: rgba(20, 27, 48, 0.88);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --error: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(14, 165, 233, 0.18), transparent 45%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      padding: 2rem;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0 0 1.5rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #cbd5e1;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.8rem 3.2rem 0.8rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text);
+      font-size: 1rem;
+      letter-spacing: 0.14em;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+
+    .toggle-btn {
+      position: absolute;
+      right: 0.5rem;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0.35rem 0.5rem;
+    }
+
+    .toggle-btn:hover {
+      color: var(--text);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .error {
+      min-height: 1.25rem;
+      margin-top: 0.85rem;
+      font-size: 0.88rem;
+      color: var(--error);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">ADSILE</span>
+    <h1>Enter Access Code</h1>
+    <p>Enter the <code>CODE</code> configured in <code>.env.local</code> to open the Hello page.</p>
+
+    <form id="code-form" autocomplete="off">
+      <label for="code-input">Access Code</label>
+      <div class="input-wrap">
+        <input
+          id="code-input"
+          name="code"
+          type="password"
+          placeholder="XXXXXX"
+          required
+          autofocus
+        />
+        <button type="button" class="toggle-btn" id="toggle-visibility">Show</button>
+      </div>
+      <button type="submit" class="submit-btn" id="submit-btn">Unlock Hello Page</button>
+      <div class="error" id="error-msg" role="alert"></div>
+    </form>
+  </main>
+
+  <script>
+    const form = document.getElementById('code-form');
+    const input = document.getElementById('code-input');
+    const toggleBtn = document.getElementById('toggle-visibility');
+    const submitBtn = document.getElementById('submit-btn');
+    const errorMsg = document.getElementById('error-msg');
+
+    toggleBtn.addEventListener('click', () => {
+      const hidden = input.type === 'password';
+      input.type = hidden ? 'text' : 'password';
+      toggleBtn.textContent = hidden ? 'Hide' : 'Show';
+      input.focus();
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      errorMsg.textContent = '';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Verifying...';
+
+      try {
+        const response = await fetch('/api/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: input.value }),
+        });
+
+        const data = await response.json();
+        if (!response.ok || !data.ok) {
+          errorMsg.textContent = data.error || 'Invalid access code.';
+          input.select();
+          return;
+        }
+
+        window.location.href = data.redirect || '/hello';
+      } catch {
+        errorMsg.textContent = 'Unable to reach server. Make sure server.js is running.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Unlock Hello Page';
+      }
+    });
+  </script>
+</body>
+</html>
